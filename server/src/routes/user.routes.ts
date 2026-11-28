@@ -13,10 +13,14 @@ userRoutes.post("/sync", requireApiAuth, async (req: Request, res: Response) => 
 		return res.status(200).json({ user });
 	} catch (error) {
 		console.error("User sync error:", error);
-		const message =
-			error instanceof Error ? error.message : "Failed to sync user";
-		const status = message === "Unauthorized" ? 401 : 500;
-		return res.status(status).json({ message });
+		const raw = error instanceof Error ? error.message : "Failed to sync user";
+		if (raw === "Unauthorized") {
+			return res.status(401).json({ message: "Unauthorized" });
+		}
+		if (raw === "Clerk user has no primary email") {
+			return res.status(400).json({ message: raw });
+		}
+		return res.status(500).json({ message: "Couldn't sync your account." });
 	}
 });
 

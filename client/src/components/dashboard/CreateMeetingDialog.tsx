@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import {
 	Dialog,
 	DialogContent,
+	DialogDescription,
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
@@ -47,7 +48,9 @@ export function CreateMeetingDialog({ trigger }: CreateMeetingDialogProps) {
 			});
 			router.push(`/meet/${meeting.roomId}`);
 		},
-		onError: (err: Error) => toast.error(err.message),
+		onError: () => {
+			toast.error("Couldn't create the meeting.");
+		},
 	});
 
 	function handleSubmit(e: React.FormEvent) {
@@ -61,15 +64,18 @@ export function CreateMeetingDialog({ trigger }: CreateMeetingDialogProps) {
 		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogTrigger asChild>
 				{trigger ?? (
-					<Button className="w-full justify-start">
-						<Plus data-icon="inline-start" />
-						New Meeting
+					<Button className="h-9 w-full justify-start text-sm font-medium">
+						<Plus />
+						New meeting
 					</Button>
 				)}
 			</DialogTrigger>
 			<DialogContent>
 				<DialogHeader>
 					<DialogTitle>Create meeting</DialogTitle>
+					<DialogDescription>
+						Give the meeting a title, then join the room.
+					</DialogDescription>
 				</DialogHeader>
 				<form onSubmit={handleSubmit} className="flex flex-col gap-4">
 					<div className="flex flex-col gap-2">

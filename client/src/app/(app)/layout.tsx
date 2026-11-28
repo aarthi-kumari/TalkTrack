@@ -1,6 +1,6 @@
 import dynamic from "next/dynamic";
 
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const AppSidebar = dynamic(
@@ -28,8 +28,11 @@ export default function AppLayout({
 	return (
 		<SidebarProvider>
 			<AppSidebar />
-			<SidebarInset className="flex h-svh min-h-0 min-w-0 flex-col overflow-hidden">
-				<div className="flex min-h-0 flex-1 flex-col overflow-y-auto has-[.meeting-app-shell]:overflow-hidden">
+			<SidebarInset className="flex h-svh min-h-0 min-w-0 flex-col overflow-hidden bg-background">
+				<div className="flex items-center border-b bg-background px-4 py-2 md:hidden">
+					<SidebarTrigger />
+				</div>
+				<div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-background has-[.meeting-app-shell]:overflow-hidden">
 					{children}
 				</div>
 			</SidebarInset>

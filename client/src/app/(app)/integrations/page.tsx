@@ -15,7 +15,7 @@ export default function IntegrationsPage() {
 		<div className="flex flex-col gap-6 p-6">
 			<PageHeader
 				title="Integrations"
-				description="Connect tools to extend Meeting AI"
+				description="Connect tools to extend TalkTrack"
 			/>
 
 			<div className="grid gap-4 sm:grid-cols-2">

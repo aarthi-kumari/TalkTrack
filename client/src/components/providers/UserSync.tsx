@@ -72,10 +72,8 @@ export function UserSync({ children }: { children: React.ReactNode }) {
 				}
 			} catch (err) {
 				if (!cancelled) {
-					const message =
-						err instanceof Error ? err.message : "Failed to sync user";
-					setSyncError(message);
 					console.error("User sync failed:", err);
+					setSyncError("Couldn't sync your account.");
 				}
 			} finally {
 				if (!cancelled && showLoading) setSyncing(false);

@@ -35,10 +35,8 @@ export default function ActionItemsPage() {
 						<Skeleton className="h-20 w-full rounded-xl" />
 					</>
 				) : error ? (
-					<p className="text-sm text-red-600">
-						{error instanceof Error
-							? error.message
-							: "Failed to load action items"}
+					<p className="text-sm text-muted-foreground">
+						Couldn&apos;t load action items.
 					</p>
 				) : items.length === 0 ? (
 					<p className="text-sm text-muted-foreground">

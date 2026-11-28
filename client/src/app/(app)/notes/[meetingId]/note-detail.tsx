@@ -67,8 +67,8 @@ export function NoteDetail({ meetingId }: { meetingId: string }) {
 	if (error || !meeting) {
 		return (
 			<div className="flex flex-col gap-4 p-6">
-				<p className="text-sm text-red-600">
-					{error instanceof Error ? error.message : "Notes not found"}
+				<p className="text-sm text-muted-foreground">
+					{error ? "Couldn't load this note." : "Notes not found"}
 				</p>
 				<Button asChild variant="outline" size="sm">
 					<Link href="/notes">Back to notes</Link>

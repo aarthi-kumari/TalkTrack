@@ -37,9 +37,10 @@ export async function attachPrismaUser(
 		next();
 	} catch (error) {
 		console.error("attachPrismaUser error:", error);
-		const message =
-			error instanceof Error ? error.message : "Failed to resolve user";
-		return res.status(500).json({ message, code: "USER_RESOLVE_ERROR" });
+		return res.status(500).json({
+			message: "Couldn't load your account.",
+			code: "USER_RESOLVE_ERROR",
+		});
 	}
 }
 

@@ -198,10 +198,23 @@ router.get("/", async (req: Request, res: Response) => {
 				host: {
 					select: { id: true, name: true, email: true },
 				},
+				participants: {
+					where: { leftAt: null },
+					select: { id: true },
+				},
+				_count: {
+					select: { transcripts: true },
+				},
 			},
 		});
 
-		res.json(meetings);
+		res.json(
+			meetings.map(({ participants, _count, ...meeting }) => ({
+				...meeting,
+				participantCount: participants.length,
+				transcriptCount: _count.transcripts,
+			})),
+		);
 	} catch (error) {
 		console.error(error);
 		res.status(500).json({

@@ -21,7 +21,14 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
 	);
 
 	return (
-		<ClerkProvider>
+		<ClerkProvider
+			appearance={{
+				variables: {
+					fontFamily: "var(--font-inter), ui-sans-serif, system-ui, sans-serif",
+					colorPrimary: "#0F766E",
+				},
+			}}
+		>
 			<QueryClientProvider client={queryClient}>
 				<TooltipProvider>
 					<UserSync>{children}</UserSync>

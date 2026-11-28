@@ -6,6 +6,7 @@ import {
 	RoomAudioRenderer,
 	useParticipants,
 } from "@livekit/components-react";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -14,6 +15,10 @@ import { LiveKitPreJoinScreen } from "@/components/meeting/livekit-prejoin-scree
 import { LiveKitSetupBanner } from "@/components/meeting/livekit-setup-banner";
 import { LiveKitTranscriptionCapture } from "@/components/meeting/livekit-transcription-capture";
 import { MeetingHeader } from "@/components/meeting/meeting-header";
+import {
+	LiveMeetingActions,
+	PreviewMeetingActions,
+} from "@/components/meeting/meeting-session-actions";
 import { MeetingSidePanel } from "@/components/meeting/meeting-side-panel";
 import { PreviewTranscriptionCapture } from "@/components/meeting/preview-transcription-capture";
 import { VideoGrid } from "@/components/meeting/VideoGrid";
@@ -34,6 +39,7 @@ type MeetingClientProps = {
 };
 
 export function MeetingClient({ roomId }: MeetingClientProps) {
+	const router = useRouter();
 	const getToken = useApiToken();
 	const { dbUser } = useUserStore();
 	const [meeting, setMeeting] = useState<Meeting | null>(null);
@@ -160,7 +166,9 @@ export function MeetingClient({ roomId }: MeetingClientProps) {
 								: undefined,
 						}}
 						onDisconnected={() => {
-							toast.info("Left the video room");
+							if (window.location.pathname.startsWith("/meet/")) {
+								router.push("/dashboard");
+							}
 						}}
 						className="meeting-app-shell flex min-h-0 flex-1 flex-col"
 					>
@@ -168,6 +176,7 @@ export function MeetingClient({ roomId }: MeetingClientProps) {
 							roomId={roomId}
 							title={title}
 							elapsed={elapsed}
+							meeting={meeting}
 						/>
 						<RoomAudioRenderer />
 					</LiveKitRoom>
@@ -179,6 +188,7 @@ export function MeetingClient({ roomId }: MeetingClientProps) {
 						title={title}
 						elapsed={elapsed}
 						ended={Boolean(meeting?.endedAt)}
+						meeting={meeting}
 					/>
 				) : null}
 			</div>
@@ -190,10 +200,12 @@ function LiveKitMeetingLayout({
 	roomId,
 	title,
 	elapsed,
+	meeting,
 }: {
 	roomId: string;
 	title: string;
 	elapsed: string;
+	meeting: Meeting | null;
 }) {
 	const lkParticipants = useParticipants();
 	const { participants: socketParticipants, transcriptionEnabled } =
@@ -217,6 +229,7 @@ function LiveKitMeetingLayout({
 					recordingLabel="Live"
 					elapsed={elapsed}
 					inFrame
+					actions={<LiveMeetingActions meeting={meeting} />}
 				/>
 
 				<div className="meeting-room-grid min-h-0 flex-1 gap-4 p-4 pt-0">
@@ -235,11 +248,13 @@ function PreviewMeetingContent({
 	title,
 	elapsed,
 	ended,
+	meeting,
 }: {
 	roomId: string;
 	title: string;
 	elapsed: string;
 	ended: boolean;
+	meeting: Meeting | null;
 }) {
 	const { participants, transcriptionEnabled } = useMeetingRoom();
 
@@ -256,6 +271,7 @@ function PreviewMeetingContent({
 				recordingLabel={ended ? "Ended" : "Preview"}
 				elapsed={elapsed}
 				inFrame
+				actions={<PreviewMeetingActions meeting={meeting} />}
 			/>
 
 			<div className="meeting-room-grid min-h-0 flex-1 gap-4 p-4 pt-0">

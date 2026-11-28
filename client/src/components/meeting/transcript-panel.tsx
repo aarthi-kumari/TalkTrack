@@ -155,7 +155,7 @@ function TranscriptBody({
 		return (
 			<p className="text-sm text-muted-foreground">
 				{syncError
-					? `Account sync failed: ${syncError}`
+					? "Couldn't sync your account."
 					: "Connecting your account before live captions can start…"}
 			</p>
 		);

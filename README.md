@@ -1,4 +1,4 @@
-# Meeting AI
+# TalkTrack
 
 Real-time AI-powered meeting platform (Next.js + Express + PostgreSQL).
 

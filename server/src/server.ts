@@ -30,11 +30,13 @@ validateClerkEnv();
 
 const clientUrl = process.env.CLIENT_URL ?? "http://localhost:3000";
 
-const devOrigins = [
-	clientUrl,
-	"http://localhost:3000",
-	"http://127.0.0.1:3000",
-];
+
+const localDevOrigins = [3000, 3001, 3002, 3003, 3004, 3005].flatMap((port) => [
+	`http://localhost:${port}`,
+	`http://127.0.0.1:${port}`,
+]);
+
+const devOrigins = [...new Set([clientUrl, ...localDevOrigins])];
 
 const app = express();
 
@@ -82,10 +84,15 @@ const io = new Server<ClientToServerEvents, ServerToClientEvents>(httpServer, {
 
 registerSocketHandlers(io);
 setSocketServer(io);
-startAiWorkers();
 
 const port = Number(process.env.PORT) || 5000;
 
-httpServer.listen(port, () => {
-	console.log(`Server running on port ${port}`);
-});
+void startAiWorkers()
+	.catch((error: unknown) => {
+		console.error("Failed to start AI workers:", error);
+	})
+	.finally(() => {
+		httpServer.listen(port, () => {
+			console.log(`Server running on port ${port}`);
+		});
+	});

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import {
 	Dialog,
 	DialogContent,
+	DialogDescription,
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
@@ -40,15 +41,21 @@ export function JoinMeetingDialog({ trigger }: JoinMeetingDialogProps) {
 		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogTrigger asChild>
 				{trigger ?? (
-					<Button variant="outline" className="w-full justify-start">
-						<CirclePlus data-icon="inline-start" />
-						Join Meeting
+					<Button
+						variant="outline"
+						className="h-9 w-full justify-start text-sm font-medium"
+					>
+						<CirclePlus />
+						Join meeting
 					</Button>
 				)}
 			</DialogTrigger>
 			<DialogContent>
 				<DialogHeader>
 					<DialogTitle>Join meeting</DialogTitle>
+					<DialogDescription>
+						Paste a room ID or a meeting link.
+					</DialogDescription>
 				</DialogHeader>
 				<form onSubmit={handleJoin} className="flex flex-col gap-4">
 					<div className="flex flex-col gap-2">

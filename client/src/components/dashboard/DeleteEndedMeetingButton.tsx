@@ -25,6 +25,9 @@ type DeleteEndedMeetingButtonProps = {
 	endedAt: string | null;
 	title: string;
 	redirectTo?: string;
+	open?: boolean;
+	onOpenChange?: (open: boolean) => void;
+	showTrigger?: boolean;
 };
 
 export function DeleteEndedMeetingButton({
@@ -33,8 +36,13 @@ export function DeleteEndedMeetingButton({
 	endedAt,
 	title,
 	redirectTo,
+	open: controlledOpen,
+	onOpenChange,
+	showTrigger = true,
 }: DeleteEndedMeetingButtonProps) {
-	const [open, setOpen] = useState(false);
+	const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+	const open = controlledOpen ?? uncontrolledOpen;
+	const setOpen = onOpenChange ?? setUncontrolledOpen;
 	const getToken = useApiToken();
 	const router = useRouter();
 	const queryClient = useQueryClient();
@@ -60,18 +68,22 @@ export function DeleteEndedMeetingButton({
 				router.push(redirectTo);
 			}
 		},
-		onError: (err: Error) => toast.error(err.message),
+		onError: () => {
+			toast.error("Couldn't delete the meeting.");
+		},
 	});
 
 	if (!isHost || !ended) return null;
 
 	return (
 		<Dialog open={open} onOpenChange={setOpen}>
-			<DialogTrigger asChild>
-				<Button variant="destructive" size="sm">
-					Delete
-				</Button>
-			</DialogTrigger>
+			{showTrigger ? (
+				<DialogTrigger asChild>
+					<Button variant="destructive" size="sm">
+						Delete
+					</Button>
+				</DialogTrigger>
+			) : null}
 			<DialogContent>
 				<DialogHeader>
 					<DialogTitle>Delete this meeting?</DialogTitle>

@@ -1,6 +1,6 @@
 import { Worker } from "bullmq";
 
-import { getBullmqConnection, isRedisConfigured } from "../lib/redis";
+import { getBullmqConnection, isRedisConfigured, probeRedis } from "../lib/redis";
 import {
 	FINALIZE_MEETING_QUEUE,
 	PROCESS_TRANSCRIPT_QUEUE,
@@ -15,13 +15,21 @@ import { runUpdateNotesJob } from "./update-notes.job";
 
 const workers: Worker[] = [];
 
-export function startAiWorkers() {
+export async function startAiWorkers() {
 	setTranscriptFallback(runProcessTranscriptJob);
 	setNotesUpdateFallback(runUpdateNotesJob);
 	setFinalizeMeetingFallback(runFinalizeMeetingJob);
 
-	if (!isRedisConfigured()) {
+	if (!process.env.REDIS_URL?.trim()) {
 		console.log("REDIS_URL not set — AI jobs will run in-process");
+		return;
+	}
+
+	const reachable = await probeRedis();
+	if (!reachable || !isRedisConfigured()) {
+		console.warn(
+			"Redis is not running — AI jobs will run in-process. Start Redis on port 6379 to use BullMQ.",
+		);
 		return;
 	}
 

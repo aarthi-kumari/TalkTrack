@@ -3,7 +3,9 @@
 import type { LocalUserChoices } from "@livekit/components-core";
 import { PreJoin } from "@livekit/components-react";
 import { Video } from "lucide-react";
+import { useRouter } from "next/navigation";
 
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 type LiveKitPreJoinScreenProps = {
@@ -15,6 +17,8 @@ export function LiveKitPreJoinScreen({
 	displayName,
 	onJoin,
 }: LiveKitPreJoinScreenProps) {
+	const router = useRouter();
+
 	return (
 		<div className="flex min-h-0 flex-1 flex-col items-center justify-center p-6">
 			<Card className="w-full max-w-lg border-border/70 shadow-lg">
@@ -39,6 +43,14 @@ export function LiveKitPreJoinScreen({
 							onSubmit={onJoin}
 						/>
 					</div>
+					<Button
+						type="button"
+						variant="outline"
+						className="mt-4 h-9 w-full text-sm font-medium"
+						onClick={() => router.push("/dashboard")}
+					>
+						Leave
+					</Button>
 				</CardContent>
 			</Card>
 		</div>

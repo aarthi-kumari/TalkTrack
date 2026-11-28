@@ -7,6 +7,7 @@ import {
 	getMeetingNoteByMeetingId,
 	listActionItemsForUser,
 	listNotesForUser,
+	refreshMeetingNotesFromTranscripts,
 	userCanAccessMeeting,
 } from "../services/notes.service";
 import { computeMeetingAnalytics } from "../queues/finalize-meeting.job";
@@ -61,6 +62,38 @@ router.get("/:meetingId/analytics", async (req: Request, res: Response) => {
 	} catch (error) {
 		console.error(error);
 		res.status(500).json({ error: "Failed to fetch analytics" });
+	}
+});
+
+router.post("/:meetingId/generate", async (req: Request, res: Response) => {
+	try {
+		const meetingId = String(req.params.meetingId);
+		const allowed = await userCanAccessMeeting(req.dbUser!.id, meetingId);
+		if (!allowed) {
+			return res.status(404).json({ message: "Meeting not found" });
+		}
+
+		const meeting = await prisma.meeting.findUnique({
+			where: { id: meetingId },
+			select: { id: true, roomId: true },
+		});
+		if (!meeting) {
+			return res.status(404).json({ message: "Meeting not found" });
+		}
+
+		const note = await refreshMeetingNotesFromTranscripts({
+			meetingId: meeting.id,
+			roomId: meeting.roomId,
+			transcriptLimit: 200,
+		});
+		if (!note) {
+			return res.status(422).json({ message: "Couldn't generate notes." });
+		}
+
+		res.json({ note });
+	} catch (error) {
+		console.error(error);
+		res.status(500).json({ message: "Couldn't generate notes." });
 	}
 });
 

@@ -121,6 +121,8 @@ export type Meeting = {
 	startedAt: string;
 	endedAt: string | null;
 	host?: MeetingHost;
+	participantCount?: number;
+	transcriptCount?: number;
 };
 
 export async function getMeetings(token: string) {
@@ -329,6 +331,14 @@ export async function getMeetingNotes(token: string) {
 	return apiFetch<{ notes: MeetingNoteListItem[] }>("/api/notes", {
 		method: "GET",
 		token,
+	});
+}
+
+export async function generateMeetingNotes(token: string, meetingId: string) {
+	return apiFetch<{ note: MeetingNoteDto }>(`/api/notes/${meetingId}/generate`, {
+		method: "POST",
+		token,
+		body: JSON.stringify({}),
 	});
 }
 
